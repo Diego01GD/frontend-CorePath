@@ -27,7 +27,8 @@ async function apiFetch<T>(path: string, init: RequestInit = {}): Promise<T> {
     res = await fetch(`${API_URL}${path}`, {
       ...init,
       headers: {
-        "Content-Type": "application/json",
+        // Con FormData (carga de archivos) el navegador pone multipart/form-data con su boundary
+        ...(init.body instanceof FormData ? {} : { "Content-Type": "application/json" }),
         Authorization: `Bearer ${token}`,
         // Evita la página de advertencia de ngrok (plan gratuito) en las respuestas de la API
         "ngrok-skip-browser-warning": "1",
@@ -97,6 +98,61 @@ export type InformeIA = {
   generado_en: string;
 };
 
+// --- Administración de la base de conocimiento (/admin, solo correos en ADMINISTRADORES del backend) ---
+export type Coleccion = "marcos_referencia" | "mercado_laboral";
+
+export type Fragmento = { texto: string; area: string; fuente: string; documento: string; seccion?: string };
+
+export type VistaPrevia = {
+  id_documento: string;
+  coleccion: Coleccion;
+  nombre: string;
+  fragmentos: number;
+  avisos: string[];
+  muestras: Fragmento[];
+};
+
+export type DocumentoCargado = {
+  coleccion: Coleccion;
+  fuente: string;
+  documento: string;
+  id_documento: string | null; // null = vino en la carga original de la base
+  area: string;
+  fragmentos: number;
+  cargado_por: string | null;
+  cargado_en: string | null;
+};
+
+export type Cambio = {
+  fecha: string;
+  accion: "cargar" | "borrar";
+  autor: string;
+  coleccion: Coleccion;
+  archivo?: string;
+  filtro?: Record<string, unknown>;
+  id_documento?: string;
+  fragmentos: number;
+  respaldo: string;
+};
+
+export type ResultadoPrueba = {
+  consulta_en_ingles: string;
+  fragmentos: { tipo: "marco" | "mercado"; fuente: string; texto: string; distancia: number }[];
+};
+
+export type DatosCarga = { archivo: File; coleccion: Coleccion; area?: string; fuente?: string; documento?: string };
+
+const formularioCarga = (d: DatosCarga, guardar: boolean) => {
+  const f = new FormData();
+  f.append("archivo", d.archivo);
+  f.append("coleccion", d.coleccion);
+  f.append("area", d.area ?? "");
+  f.append("fuente", d.fuente ?? "");
+  f.append("documento", d.documento ?? "");
+  f.append("guardar", String(guardar));
+  return f;
+};
+
 export const api = {
   itemsTest: (version?: string) =>
     apiFetch<TestItems>(`/api/test/items${version ? `?version=${encodeURIComponent(version)}` : ""}`),
@@ -114,4 +170,24 @@ export const api = {
       method: "POST",
       body: JSON.stringify({ mensaje, area, historial: historial.slice(-20) }),
     }),
+
+  admin: {
+    // ¿La cuenta con sesión es administradora? Solo decide si se muestra la opción; el backend vuelve a revisar en cada llamada
+    yo: () => apiFetch<{ correo: string; administrador: boolean }>("/api/admin/yo"),
+    documentos: () => apiFetch<DocumentoCargado[]>("/api/admin/documentos"),
+    // Lee y fragmenta el archivo sin guardar nada
+    vistaPrevia: (d: DatosCarga) =>
+      apiFetch<{ vista_previa: VistaPrevia }>("/api/admin/documentos", { method: "POST", body: formularioCarga(d, false) }),
+    // Respalda la base y después guarda los fragmentos (con embeddings tarda de segundos a unos minutos)
+    guardar: (d: DatosCarga) =>
+      apiFetch<{ guardado: { id_documento: string; fragmentos: number; respaldo: string }; vista_previa: VistaPrevia }>(
+        "/api/admin/documentos",
+        { method: "POST", body: formularioCarga(d, true) },
+      ),
+    borrar: (b: { coleccion: Coleccion; id_documento?: string | null; fuente?: string; documento?: string }) =>
+      apiFetch<{ fragmentos: number; respaldo: string }>("/api/admin/documentos/borrar", { method: "POST", body: JSON.stringify(b) }),
+    cambios: () => apiFetch<Cambio[]>("/api/admin/cambios"),
+    probar: (pregunta: string, area: Area) =>
+      apiFetch<ResultadoPrueba>("/api/admin/probar", { method: "POST", body: JSON.stringify({ pregunta, area }) }),
+  },
 };

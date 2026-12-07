@@ -2,14 +2,16 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { ClipboardList, LogOut, UserRound } from "lucide-react";
+import { ClipboardList, DatabaseZap, LogOut, UserRound } from "lucide-react";
+import { api } from "@/lib/api";
 import { borrarProgresos } from "@/lib/progreso-test";
 import { createClient } from "@/lib/supabase/client";
 
-// Con sesión: ícono de usuario con "Mis resultados" y "Cerrar sesión". Sin sesión: el botón "Ingresar" de siempre.
+// Con sesión: ícono de usuario con "Mis resultados", "Administración" (solo administradores) y "Cerrar sesión". Sin sesión: el botón "Ingresar" de siempre.
 export default function MenuUsuario() {
   const [correo, setCorreo] = useState<string | null | undefined>(undefined); // undefined = aún no se sabe
   const [abierto, setAbierto] = useState(false);
+  const [admin, setAdmin] = useState(false);
   const contenedor = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -19,6 +21,19 @@ export default function MenuUsuario() {
     const { data } = supabase.auth.onAuthStateChange((_e, sesion) => setCorreo(sesion?.user.email ?? null));
     return () => data.subscription.unsubscribe();
   }, []);
+
+  useEffect(() => {
+    // Solo decide si se ve la opción: /admin y el backend vuelven a revisar el permiso. Si el backend está apagado, no aparece
+    if (!correo) return;
+    let vigente = true;
+    api.admin.yo().then(
+      (r) => vigente && setAdmin(r.administrador),
+      () => vigente && setAdmin(false),
+    );
+    return () => {
+      vigente = false;
+    };
+  }, [correo]);
 
   useEffect(() => {
     if (!abierto) return;
@@ -75,6 +90,16 @@ export default function MenuUsuario() {
             <ClipboardList size={18} aria-hidden="true" />
             Mis resultados
           </Link>
+          {admin && (
+            <Link
+              href="/admin"
+              onClick={() => setAbierto(false)}
+              className="flex items-center gap-3 rounded-xl px-3 py-2.5 font-semibold hover:bg-primary/10 hover:text-primary"
+            >
+              <DatabaseZap size={18} aria-hidden="true" />
+              Administración
+            </Link>
+          )}
           <form action="/auth/salir" method="post" onSubmit={borrarProgresos}>
             <button
               type="submit"
