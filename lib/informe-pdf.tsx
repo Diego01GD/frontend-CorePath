@@ -1,8 +1,10 @@
 // "Image" de react-pdf no es <img>: se renombra para que la regla de alt de HTML no la confunda
 import { Document, Font, Image as ImagenPdf, Line, Page, Polygon, StyleSheet, Svg, Text, View, pdf } from "@react-pdf/renderer";
 import type { InformeIA } from "./api";
-import { datosInforme, nivelCongruencia, ORDEN_RIASEC } from "./informe";
-import { DESCRIPCION_DIMENSION, DIMENSIONES, EXPLICACION, formatoFecha, nivel, UMBRALES, type Resultado } from "./resultados";
+import type { ContenidoInforme } from "./contenido";
+import { datosInforme, listasComentario, ORDEN_RIASEC } from "./informe";
+import { nombresLetras } from "./perfil";
+import { DESCRIPCION_DIMENSION, DIMENSIONES, EXPLICACION, formatoFecha, nivel, type Resultado } from "./resultados";
 import { fechaBorrado } from "./retencion";
 
 // Plantilla del informe en PDF. Colores fijos del tema claro: el PDF no depende del CSS ni del tema del usuario.
@@ -47,7 +49,6 @@ const s = StyleSheet.create({
   seccion: { marginTop: 18 },
   fila: { flexDirection: "row", justifyContent: "space-between" },
   barra: { height: 6, borderRadius: 3, backgroundColor: C.pista, marginTop: 3, position: "relative" },
-  recuadro: { marginTop: 12, padding: 10, borderRadius: 6, backgroundColor: C.suave },
   celda: { paddingVertical: 4, borderBottomWidth: 0.5, borderBottomColor: C.borde },
   pie: { position: "absolute", bottom: 22, fontSize: 7.5, color: C.texto2 },
 });
@@ -87,16 +88,14 @@ function Hexagono({ dimensiones }: { dimensiones: Record<string, number> }) {
   );
 }
 
-function InformeDocumento({ r, ia, correo }: { r: Resultado; ia: InformeIA | null; correo: string }) {
-  const d = datosInforme(r);
+function InformeDocumento({ r, contenido, ia, correo }: { r: Resultado; contenido: ContenidoInforme; ia: InformeIA | null; correo: string }) {
+  const d = datosInforme(r, contenido);
   const p = r.puntajes;
   const colorEsp = d.esp ? C.especialidad[d.esp.color] : C.texto;
-  const listas: [string, string[]][] = ia
-    ? [["Tus fortalezas", ia.fortalezas], ["Para explorar", ia.a_explorar], ["Siguientes pasos", ia.siguientes_pasos]]
-    : [];
+  const semestres = [...new Set(d.materias.map((m) => m.semestre))];
 
   return (
-    <Document title={`Informe del test vocacional, ${formatoFecha(r.creado_en)}`} author="CorePath" subject="Informe del test vocacional RIASEC" language="es-MX">
+    <Document title={`Informe del test vocacional, ${formatoFecha(r.creado_en)}`} author="CorePath" subject="Informe del test vocacional" language="es-MX">
       <Page size="A4" style={s.pagina}>
         <View style={s.encabezado}>
           <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
@@ -114,113 +113,62 @@ function InformeDocumento({ r, ia, correo }: { r: Resultado; ia: InformeIA | nul
         </View>
 
         <View style={s.seccion} wrap={false}>
-          <Text style={s.chico}>Tu resultado</Text>
+          <Text style={s.chico}>Tu especialidad recomendada</Text>
           <Text style={{ fontFamily: "Fraunces", fontWeight: 700, fontSize: 24, lineHeight: 1.3, marginBottom: 2, color: colorEsp }}>{d.esp?.nombre ?? "Sin afinidad clara"}</Text>
-          <Text style={{ fontWeight: 600 }}>{r.tipo_resultado}</Text>
-          <Text style={[s.tenue, { marginTop: 4 }]}>{EXPLICACION[r.tipo_resultado]}</Text>
+          <Text style={[s.tenue, { marginTop: 2 }]}>{EXPLICACION[r.tipo_resultado]}</Text>
           {d.cercana && (
             <Text style={{ marginTop: 4 }}>
-              <Text style={{ fontWeight: 700 }}>Opción cercana: {d.cercana.nombre}</Text> ({d.cercana.valor.toFixed(2)} de 5, a solo {d.cercana.margen.toFixed(2)} de la recomendada).
+              <Text style={{ fontWeight: 700 }}>También te interesó mucho {d.cercana.nombre}.</Text> Quedó muy cerca de la recomendada: conoce las dos antes de decidir.
             </Text>
           )}
         </View>
 
-        <View style={s.seccion}>
-          <Text style={s.h2}>Cómo se llegó a esta recomendación</Text>
-          <Text style={s.tenue}>El test entrega dos resultados. La especialidad sale de tu interés (1). Tu perfil RIASEC (2 y 3) no la cambia: explica qué rasgos tuyos encajan con cada especialidad.</Text>
-
-          <View style={{ marginTop: 10 }} wrap={false}>
-            <Text style={s.h3}>1. Interés directo por especialidad</Text>
-            <Text style={s.chico}>Promedio de tus respuestas a las actividades de cada especialidad (de 1 a 5). Se recomienda siempre la de mayor interés; es clara si llega a {UMBRALES.interesAlto} (la línea) y le saca {UMBRALES.margenCercana} o más a la segunda. Si no, va con nota.</Text>
-            {d.interes.map((e) => (
-              <View key={e.clave} style={{ marginTop: 6 }}>
-                <View style={s.fila}>
-                  <Text style={{ fontWeight: 600 }}>{e.nombre}</Text>
-                  <Text>{e.valor.toFixed(2)} de 5, interés {nivel(e.valor)}</Text>
-                </View>
-                <View style={s.barra}>
-                  <View style={{ width: `${((e.valor - 1) / 4) * 100}%`, height: 6, borderRadius: 3, backgroundColor: e.color ? C.especialidad[e.color] : C.primary }} />
-                  <View style={{ position: "absolute", left: `${((UMBRALES.interesAlto - 1) / 4) * 100}%`, top: -2, width: 1, height: 10, backgroundColor: C.texto }} />
-                </View>
-              </View>
-            ))}
-          </View>
-
-          <View style={{ marginTop: 12 }} wrap={false}>
-            <Text style={s.h3}>2. Tu perfil RIASEC</Text>
-            <Text style={s.chico}>
-              Tu código {r.codigo_riasec} son tus tres dimensiones más altas. Un perfil es plano si la más alta queda por debajo de {UMBRALES.planoMax.toFixed(1)} o si entre la más alta y la más baja hay menos de {UMBRALES.planoRango} puntos.
-            </Text>
-            <Text style={{ marginTop: 3 }}>
-              Dimensión más alta: {d.maxDim.toFixed(2)}. Diferencia entre la más alta y la más baja: {(d.maxDim - d.minDim).toFixed(2)}. Perfil plano: {r.perfil_plano ? "sí" : "no"}.
-            </Text>
-            <Text style={{ marginTop: 4 }}>{d.resumen}</Text>
+        <View style={s.seccion} wrap={false}>
+          <Text style={s.h2}>Tus tres intereses más fuertes</Text>
+          <Text style={s.tenue}>
+            Son los tipos de actividad que más te atrajeron en el test{d.esp ? `, y esto es para lo que te sirve cada uno en ${d.esp.nombre}` : ""}.
+          </Text>
+          <View style={{ flexDirection: "row", gap: 10, marginTop: 8 }}>
             {d.letras.map((l) => (
-              <Text key={l.letra} style={{ marginTop: 2 }}>
-                <Text style={{ fontWeight: 700, color: C.dim[l.letra] }}>{l.letra} · {l.dimension}: </Text>
-                {l.nota ?? l.especialidades.map((e) => `en ${e.nombre}, ${e.texto}`).join("; ") + "."}
-              </Text>
-            ))}
-          </View>
-
-          <View style={{ marginTop: 12 }} wrap={false}>
-            <Text style={s.h3}>3. Congruencia con cada especialidad</Text>
-            <Text style={s.chico}>
-              Compara tu código, letra por letra, con el de cada especialidad en el hexágono de Holland. 18 puntos es coincidencia total; {UMBRALES.congruenciaAlta} o más es alta y {UMBRALES.congruenciaMedia} o más es media. Es informativa: los tres códigos empiezan con I y se parecen mucho, así que no se usa para decidir.
-            </Text>
-            <View style={[s.fila, s.celda, { marginTop: 4 }]}>
-              <Text style={[s.tenue, { width: "40%" }]}>Especialidad</Text>
-              <Text style={[s.tenue, { width: "18%" }]}>Su código</Text>
-              <Text style={[s.tenue, { width: "18%" }]}>Tu código</Text>
-              <Text style={[s.tenue, { width: "24%", textAlign: "right" }]}>Congruencia</Text>
-            </View>
-            {d.congruencias.map((c) => (
-              <View key={c.nombre} style={[s.fila, s.celda]}>
-                <Text style={{ width: "40%", fontWeight: 600 }}>{c.nombre}</Text>
-                <Text style={{ width: "18%", letterSpacing: 1.5 }}>{c.codigo}</Text>
-                <Text style={{ width: "18%", letterSpacing: 1.5 }}>{r.codigo_riasec}</Text>
-                <Text style={{ width: "24%", textAlign: "right" }}>{c.puntos} de 18 ({nivelCongruencia(c.puntos)})</Text>
+              <View key={l.letra} style={{ flex: 1, padding: 8, borderRadius: 6, borderWidth: 0.8, borderColor: C.borde }}>
+                <Text style={{ fontWeight: 700, color: C.dim[l.letra] }}>{l.letra} · {l.dimension}</Text>
+                <Text style={{ fontSize: 9, marginTop: 3 }}>
+                  {l.texto && d.esp ? `En ${d.esp.nombre} te sirve para ${l.texto}.` : DESCRIPCION_DIMENSION[l.letra]}
+                </Text>
               </View>
             ))}
           </View>
-
-          <View style={s.recuadro} wrap={false}>
-            <Text style={{ fontWeight: 700, fontSize: 9 }}>Cómo se decidió tu resultado</Text>
-            <Text style={{ marginTop: 2 }}>{d.regla}</Text>
-          </View>
         </View>
 
-        <View style={s.seccion} break>
-          <Text style={s.h2}>Tus seis dimensiones</Text>
-          <View style={{ flexDirection: "row", gap: 14, alignItems: "flex-start" }}>
-            <Hexagono dimensiones={p.dimensiones} />
-            <View style={{ flex: 1 }}>
-              {ORDEN_RIASEC.map((dim) => (
-                <View key={dim} style={[s.fila, s.celda, { gap: 8 }]} wrap={false}>
-                  <View style={{ flex: 1 }}>
-                    <Text style={{ fontWeight: 700, color: C.dim[dim] }}>{DIMENSIONES[dim]} ({dim})</Text>
-                    <Text style={s.chico}>{DESCRIPCION_DIMENSION[dim]}</Text>
+        {d.materias.length > 0 && (
+          <View style={s.seccion}>
+            <Text style={s.h2}>Materias que vas a llevar</Text>
+            <Text style={s.tenue}>Las del módulo de especialidad del Tecnológico. Marcamos las que van con tus intereses.</Text>
+            {semestres.map((sem) => (
+              <View key={sem} style={{ marginTop: 6 }} wrap={false}>
+                <Text style={[s.h3, s.tenue]}>{sem}.º semestre</Text>
+                {d.materias.filter((m) => m.semestre === sem).map((m) => (
+                  <View key={m.nombre} style={{ marginTop: 3, paddingLeft: 8, borderLeftWidth: 1.5, borderLeftColor: C.borde }}>
+                    <Text style={{ fontWeight: 700 }}>{m.nombre}</Text>
+                    {m.descripcion && <Text style={[s.tenue, { fontSize: 9 }]}>{m.descripcion}</Text>}
+                    {m.afines.length > 0 && <Text style={{ fontSize: 9, fontWeight: 600, color: C.primary }}>Va con tu interés {nombresLetras(m.afines)}</Text>}
                   </View>
-                  <View style={{ alignItems: "flex-end" }}>
-                    <Text style={{ fontWeight: 700 }}>{(p.dimensiones[dim] ?? 0).toFixed(2)}</Text>
-                    <Text style={s.chico}>{nivel(p.dimensiones[dim] ?? 0)}</Text>
-                  </View>
-                </View>
-              ))}
-            </View>
+                ))}
+              </View>
+            ))}
           </View>
-        </View>
+        )}
 
         <View style={s.seccion} wrap={false}>
           <Text style={s.h2}>Comentario de A.N.A</Text>
           <Text style={s.chico}>
-            Generado con inteligencia artificial a partir de tus puntajes y de marcos de competencias del área. Es una orientación, no una decisión: coméntalo con tu tutor o tu coordinación de carrera.
+            Generado con inteligencia artificial a partir de tus respuestas y de información del área. Es una orientación, no una decisión: coméntalo con tu tutor o tu coordinación de carrera.
           </Text>
           {ia ? (
             <>
               <Text style={{ marginTop: 6 }}>{ia.resumen}</Text>
               <View style={{ flexDirection: "row", gap: 12, marginTop: 8 }}>
-                {listas.map(([titulo, items]) => (
+                {listasComentario(ia).map(([titulo, items]) => (
                   <View key={titulo} style={{ flex: 1 }}>
                     <Text style={s.h3}>{titulo}</Text>
                     {items.map((x) => (
@@ -237,9 +185,51 @@ function InformeDocumento({ r, ia, correo }: { r: Resultado; ia: InformeIA | nul
           )}
         </View>
 
+        <View style={s.seccion} break>
+          <Text style={s.h2}>Anexo: cómo se calculó tu resultado</Text>
+          <Text>{d.calculo}</Text>
+
+          <View style={{ marginTop: 10 }} wrap={false}>
+            <Text style={s.h3}>Tu interés en cada especialidad</Text>
+            {d.interes.map((e) => (
+              <View key={e.clave} style={{ marginTop: 6 }}>
+                <View style={s.fila}>
+                  <Text style={{ fontWeight: 600 }}>{e.nombre}</Text>
+                  <Text>{e.valor.toFixed(1)} de 5, interés {nivel(e.valor)}</Text>
+                </View>
+                <View style={s.barra}>
+                  <View style={{ width: `${((e.valor - 1) / 4) * 100}%`, height: 6, borderRadius: 3, backgroundColor: e.color ? C.especialidad[e.color] : C.primary }} />
+                </View>
+              </View>
+            ))}
+          </View>
+
+          <View style={{ marginTop: 14 }} wrap={false}>
+            <Text style={s.h3}>Tus seis tipos de interés</Text>
+            <Text style={s.chico}>Promedio de 1 a 5 de tus respuestas en cada tipo. Tus tres más altos: {nombresLetras(r.codigo_riasec.split(""))}.</Text>
+            <View style={{ flexDirection: "row", gap: 14, alignItems: "flex-start", marginTop: 6 }}>
+              <Hexagono dimensiones={p.dimensiones} />
+              <View style={{ flex: 1 }}>
+                {ORDEN_RIASEC.map((dim) => (
+                  <View key={dim} style={[s.fila, s.celda, { gap: 8 }]} wrap={false}>
+                    <View style={{ flex: 1 }}>
+                      <Text style={{ fontWeight: 700, color: C.dim[dim] }}>{DIMENSIONES[dim]}</Text>
+                      <Text style={s.chico}>{DESCRIPCION_DIMENSION[dim]}</Text>
+                    </View>
+                    <View style={{ alignItems: "flex-end" }}>
+                      <Text style={{ fontWeight: 700 }}>{(p.dimensiones[dim] ?? 0).toFixed(1)}</Text>
+                      <Text style={s.chico}>{nivel(p.dimensiones[dim] ?? 0)}</Text>
+                    </View>
+                  </View>
+                ))}
+              </View>
+            </View>
+          </View>
+        </View>
+
         {/* shortcut: sin número de página; el texto dinámico (render) de @react-pdf 4.9 vacía el pie. Reintentar al actualizar la librería */}
         <Text style={[s.pie, { left: 44, right: 44 }]} fixed>
-          CorePath, Instituto Tecnológico de Mérida (TecNM). Basado en el modelo RIASEC de John L. Holland.
+          CorePath, Instituto Tecnológico de Mérida (TecNM). Basado en el modelo de intereses vocacionales de John L. Holland.
         </Text>
       </Page>
     </Document>
@@ -247,8 +237,8 @@ function InformeDocumento({ r, ia, correo }: { r: Resultado; ia: InformeIA | nul
 }
 
 /** Llena la plantilla con los datos del resultado y descarga el PDF. */
-export async function descargarInforme(r: Resultado, ia: InformeIA | null, correo: string) {
-  const blob = await pdf(<InformeDocumento r={r} ia={ia} correo={correo} />).toBlob();
+export async function descargarInforme(r: Resultado, contenido: ContenidoInforme, ia: InformeIA | null, correo: string) {
+  const blob = await pdf(<InformeDocumento r={r} contenido={contenido} ia={ia} correo={correo} />).toBlob();
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;

@@ -93,7 +93,8 @@ export type RespuestaChat = {
 export type InformeIA = {
   resumen: string;
   fortalezas: string[];
-  a_explorar: string[];
+  trabajos?: string[]; // puestos del área y qué hace cada uno
+  a_explorar?: string[]; // solo en comentarios generados antes de dic 2026
   siguientes_pasos: string[];
   generado_en: string;
 };

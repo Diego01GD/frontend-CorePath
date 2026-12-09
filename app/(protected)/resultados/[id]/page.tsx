@@ -5,15 +5,21 @@ import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import EvaluacionVistas from "../../../components/evaluacion-vistas";
 import ResultadoDetalle from "../../../components/resultado-detalle";
+import { obtenerContenido, SIN_CONTENIDO, type ContenidoInforme } from "@/lib/contenido";
 import { obtenerResultado, type Resultado } from "@/lib/resultados";
 
 export default function ResultadoPage() {
   const { id } = useParams<{ id: string }>();
   const [resultado, setResultado] = useState<Resultado | null | undefined>(undefined);
+  const [contenido, setContenido] = useState<ContenidoInforme>(SIN_CONTENIDO);
 
   useEffect(() => {
     // Un id inválido o ajeno devuelve error o nada (RLS): en ambos casos se muestra "no encontrado"
-    obtenerResultado(id).then(setResultado, () => setResultado(null));
+    obtenerResultado(id).then((r) => {
+      setResultado(r);
+      // Los textos llegan después: mientras, cada letra muestra su descripción general
+      if (r) obtenerContenido(r.especialidad).then(setContenido, () => {});
+    }, () => setResultado(null));
   }, [id]);
 
   if (resultado === undefined) {
@@ -36,7 +42,7 @@ export default function ResultadoPage() {
 
   return (
     <>
-      <ResultadoDetalle resultado={resultado} />
+      <ResultadoDetalle resultado={resultado} contenido={contenido} />
       <EvaluacionVistas idResultado={id} />
     </>
   );

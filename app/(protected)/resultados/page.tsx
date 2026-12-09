@@ -6,6 +6,7 @@ import { Clock3, Download } from "lucide-react";
 import { ESPECIALIDADES, formatoFecha, listarResultados, type Resultado } from "@/lib/resultados";
 import { DIAS_RETENCION, diasRestantes } from "@/lib/retencion";
 import { api } from "@/lib/api";
+import { obtenerContenido, SIN_CONTENIDO } from "@/lib/contenido";
 import { createClient } from "@/lib/supabase/client";
 
 export default function ResultadosPage() {
@@ -22,12 +23,13 @@ export default function ResultadosPage() {
   const descargar = async (r: Resultado) => {
     setDescargando(r.id_resultado);
     try {
-      const [{ descargarInforme }, ia, { data }] = await Promise.all([
+      const [{ descargarInforme }, ia, { data }, contenido] = await Promise.all([
         import("@/lib/informe-pdf"),
         r.informe_ia ?? api.informe(r.id_resultado).catch(() => null), // si A.N.A no está disponible, el PDF sale sin su comentario
         createClient().auth.getSession(),
+        obtenerContenido(r.especialidad).catch(() => SIN_CONTENIDO),
       ]);
-      await descargarInforme(r, ia, data.session?.user.email ?? "");
+      await descargarInforme(r, contenido, ia, data.session?.user.email ?? "");
     } finally {
       setDescargando(null);
     }

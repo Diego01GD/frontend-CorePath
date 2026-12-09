@@ -4,6 +4,7 @@ import { useParams, useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import InformeVista from "../../../../components/informe-vista";
 import { api, ApiError, type InformeIA } from "@/lib/api";
+import { obtenerContenido, SIN_CONTENIDO, type ContenidoInforme } from "@/lib/contenido";
 import { obtenerResultado, type Resultado } from "@/lib/resultados";
 import { createClient } from "@/lib/supabase/client";
 
@@ -14,6 +15,7 @@ export default function InformePage() {
   const [correo, setCorreo] = useState("");
   const [ia, setIa] = useState<InformeIA | null>(null);
   const [errorIa, setErrorIa] = useState("");
+  const [contenido, setContenido] = useState<ContenidoInforme>(SIN_CONTENIDO);
 
   const pedirComentario = useCallback(
     () =>
@@ -31,6 +33,7 @@ export default function InformePage() {
   useEffect(() => {
     obtenerResultado(id).then((r) => {
       setResultado(r);
+      if (r) obtenerContenido(r.especialidad).then(setContenido, () => {});
       // Si el comentario ya está guardado no se llama al backend: funciona aunque el modelo esté apagado
       if (r?.informe_ia) setIa(r.informe_ia);
       else if (r) pedirComentario();
@@ -45,7 +48,7 @@ export default function InformePage() {
     try {
       // Se carga al usarse: la librería de PDF no pesa en la carga de la página
       const { descargarInforme } = await import("@/lib/informe-pdf");
-      await descargarInforme(resultado, ia, correo);
+      await descargarInforme(resultado, contenido, ia, correo);
     } finally {
       setGenerando(false);
     }
@@ -70,6 +73,7 @@ export default function InformePage() {
   return (
     <InformeVista
       resultado={resultado}
+      contenido={contenido}
       correo={correo}
       ia={ia}
       errorIa={errorIa}

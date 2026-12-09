@@ -1,12 +1,6 @@
 // Ejecutar: node lib/perfil.test.ts
 import assert from "node:assert/strict";
-import { lecturaPerfil, opcionCercana, resumenPerfil } from "./perfil.ts";
-
-const ESP = [
-  { clave: "CIB", nombre: "Ciberseguridad", area: "ciberseguridad", riasec: "ICR", color: "c" },
-  { clave: "WEB", nombre: "Desarrollo Web y Móvil", area: "desarrollo", riasec: "IRA", color: "w" },
-  { clave: "IA", nombre: "Inteligencia Artificial", area: "ia", riasec: "IRS", color: "i" },
-];
+import { letrasEnEspecialidad, materiasDelAlumno, nombresLetras, opcionCercana } from "./perfil.ts";
 
 // Opción cercana: solo si la segunda queda a menos del margen
 const interes = { Ciberseguridad: 3.9, "Desarrollo Web/Móvil": 4.1, "Inteligencia Artificial": 2.5 };
@@ -17,16 +11,25 @@ assert.equal(opcionCercana(interes, "No existe", 0.5), null);
 // Empate exacto: la otra empatada es la opción cercana
 assert.equal(opcionCercana({ a: 3, b: 3, c: 2 }, "a", 0.5)?.clave, "b");
 
-// Lectura del perfil: I y R en las tres, A solo en Web, E en ninguna
-const l = lecturaPerfil("IAE", ESP);
-assert.equal(l[0].especialidades.length, 3);
-assert.deepEqual(l[1].especialidades.map((e) => e.nombre), ["Desarrollo Web y Móvil"]);
-assert.ok(l[1].especialidades[0].texto.includes("interfaces"));
-assert.equal(l[2].especialidades.length, 0);
-assert.ok(l[2].nota);
-assert.ok(l.every((x) => x.especialidades.every((e) => e.texto.length > 0)));
+// Letras: texto de la especialidad recomendada; sin texto en la tabla queda null (la vista usa la descripción general)
+const l = letrasEnEspecialidad("IES", { I: "analizar datos", S: "pensar en las personas" });
+assert.deepEqual(l.map((x) => x.dimension), ["Investigador", "Emprendedor", "Social"]);
+assert.equal(l[0].texto, "analizar datos");
+assert.equal(l[1].texto, null);
 
-assert.equal(resumenPerfil(lecturaPerfil("IRA", ESP), 3), "Tu I y tu R están en las 3 especialidades y tu A es propia de Desarrollo Web y Móvil.");
-assert.equal(resumenPerfil(lecturaPerfil("SEC", ESP), 3), "Tu S es propia de Inteligencia Artificial y tu C es propia de Ciberseguridad.");
-assert.equal(resumenPerfil(lecturaPerfil("E", ESP), 3), "Las letras de tu código no son exclusivas de ninguna especialidad.");
+// Materias: orden por semestre y letras del alumno con las que conecta
+const m = materiasDelAlumno(
+  [
+    { semestre: 9, nombre: "Aprendizaje Automático", descripcion: null, letras: "I" },
+    { semestre: 8, nombre: "Programación de Aplicaciones Móviles", descripcion: "Apps", letras: "RA" },
+    { semestre: 8, nombre: "Ciencia de Datos", descripcion: null, letras: "IC" },
+  ],
+  "IES",
+);
+assert.deepEqual(m.map((x) => x.nombre), ["Programación de Aplicaciones Móviles", "Ciencia de Datos", "Aprendizaje Automático"]);
+assert.deepEqual(m[0].afines, []);
+assert.deepEqual(m[1].afines, ["I"]);
+
+assert.equal(nombresLetras(["I"]), "Investigador");
+assert.equal(nombresLetras(["I", "E", "S"]), "Investigador, Emprendedor y Social");
 console.log("perfil OK");
