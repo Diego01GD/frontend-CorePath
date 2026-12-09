@@ -206,9 +206,12 @@ export default function InformeVista({ resultado, contenido, correo, ia, errorIa
               Promedio de 1 a 5 de tus respuestas en cada tipo. Tus tres más altos: {nombresLetras(resultado.codigo_riasec.split(""))}.
             </p>
             <div className="mt-4 grid gap-8 md:grid-cols-[minmax(0,20rem)_minmax(0,1fr)] md:items-start print:grid-cols-[16rem_1fr]">
-              <div className="mx-auto w-full max-w-xs min-w-0">
-                <RadarRiasec dimensiones={p.dimensiones} />
-              </div>
+              {/* Se monta al abrir la sección: Chart.js falla al dibujar dentro de un contenedor oculto (tamaño 0) */}
+              {verCalculo && (
+                <div className="mx-auto w-full max-w-xs min-w-0">
+                  <RadarRiasec dimensiones={p.dimensiones} />
+                </div>
+              )}
               <div className="min-w-0 overflow-x-auto"><table className="w-full text-left text-xs sm:text-sm">
                 <thead className="text-ctext-2">
                   <tr className="border-b border-bordes-s/30">

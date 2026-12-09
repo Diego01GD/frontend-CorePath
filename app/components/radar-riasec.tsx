@@ -53,7 +53,8 @@ export default function RadarRiasec({ dimensiones }: { dimensiones: Record<strin
             // El radar no admite color por tramo: un degradado cónico desde el centro pasa por el color de cada dimensión
             borderColor: (c) => {
               const r = c.chart.scales.r as RadialLinearScale | undefined;
-              if (!r) return t.dims[0];
+              // Sin tamaño (contenedor oculto) el centro no es finito y createConicGradient lanza un error
+              if (!r || !Number.isFinite(r.xCenter) || !Number.isFinite(r.yCenter)) return t.dims[0];
               const g = c.chart.ctx.createConicGradient(-Math.PI / 2, r.xCenter, r.yCenter); // 0 = arriba (R)
               t.dims.forEach((color, i) => g.addColorStop(i / t.dims.length, color));
               g.addColorStop(1, t.dims[0]);
