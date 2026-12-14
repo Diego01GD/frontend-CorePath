@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { FormEvent, Fragment, useEffect, useRef, useState } from "react";
 import { AlertCircle, ArrowUp, Pause, Play, RotateCcw } from "lucide-react";
-import AvatarAna, { TEXTO_ESTADO, type EstadoANA } from "../../components/avatar-ana";
+import AvatarAna, { CLAVE_PAUSA, TEXTO_ESTADO, type EstadoANA } from "../../components/avatar-ana";
 import EnlaceRegresar from "../../components/enlace-regresar";
 import SelectorEspecialidad, { AREAS } from "../../components/selector-especialidad";
 import { api, ApiError, type Area, type Mensaje } from "@/lib/api";
@@ -17,7 +17,6 @@ type Entrada =
 
 const LIMITE = 500;
 const CLAVE_AVISO = "corepath:chat:aviso-especialidad";
-const CLAVE_PAUSA = "corepath:chat:animacion-pausada"; // preferencia visual: se recuerda entre visitas
 
 function TextoIA({ texto }: { texto: string }) {
   const negritas = (s: string) => partesNegritas(s).map((p, i) => (i % 2 ? <strong key={i}>{p}</strong> : <Fragment key={i}>{p}</Fragment>));
@@ -118,7 +117,7 @@ export default function ChatPage() {
         e instanceof ApiError && e.status === 0
           ? "No pude responder: el servidor de A.N.A está apagado."
           : e instanceof ApiError && e.status === 429
-            ? "Enviaste muchas preguntas seguidas. Espera un minuto e inténtalo de nuevo."
+            ? e.message // el backend explica cuál límite: el del alumno (10 por minuto) o el del modelo ocupado
             : "No pude responder en este momento.";
       setEntradas((xs) => [...xs, { id: nuevoId(), rol: "error", texto, pregunta }]);
       setUltimo("error");
@@ -172,6 +171,7 @@ export default function ChatPage() {
           <AvatarAna
             estado={estado}
             pausado={pausado}
+            saludo="inicial"
             className={`shrink-0 transition-[width,height] duration-300 lg:size-70 ${
               vacio ? "size-42 max-lg:bajo:size-28" : enfocado ? "size-14" : "size-32 max-lg:bajo:size-20"
             }`}

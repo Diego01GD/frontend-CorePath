@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
-import EvaluacionVistas from "../../../components/evaluacion-vistas";
 import ResultadoDetalle from "../../../components/resultado-detalle";
 import { obtenerContenido, SIN_CONTENIDO, type ContenidoInforme } from "@/lib/contenido";
 import { obtenerResultado, type Resultado } from "@/lib/resultados";
@@ -40,10 +39,5 @@ export default function ResultadoPage() {
     );
   }
 
-  return (
-    <>
-      <ResultadoDetalle resultado={resultado} contenido={contenido} />
-      <EvaluacionVistas idResultado={id} />
-    </>
-  );
+  return <ResultadoDetalle resultado={resultado} contenido={contenido} />;
 }

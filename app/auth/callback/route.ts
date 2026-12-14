@@ -35,7 +35,7 @@ export async function GET(request: NextRequest) {
 
   const { data } = await supabase.auth.getClaims();
   if (!correoPermitido(data?.claims?.email)) {
-    await supabase.auth.signOut();
+    await supabase.auth.signOut({ scope: "local" });
     return error("dominio");
   }
 
@@ -45,7 +45,7 @@ export async function GET(request: NextRequest) {
     ? await supabase.rpc("registrar_consentimiento", { p_version: VERSION_AVISOS })
     : await supabase.from("consentimientos").select("id_usuario").eq("version_avisos", VERSION_AVISOS).single();
   if (sinRegistro) {
-    await supabase.auth.signOut();
+    await supabase.auth.signOut({ scope: "local" });
     return error("consentimiento");
   }
 

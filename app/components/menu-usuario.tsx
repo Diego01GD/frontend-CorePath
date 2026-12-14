@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { ClipboardList, DatabaseZap, LogOut, UserRound } from "lucide-react";
+import { ClipboardList, DatabaseZap, LogOut, Star, UserRound } from "lucide-react";
 import { api } from "@/lib/api";
+import { PRUEBAS_ACTIVAS } from "@/lib/metricas";
 import { borrarProgresos } from "@/lib/progreso-test";
 import { createClient } from "@/lib/supabase/client";
 
@@ -98,6 +99,16 @@ export default function MenuUsuario() {
             >
               <DatabaseZap size={18} aria-hidden="true" />
               Administración
+            </Link>
+          )}
+          {PRUEBAS_ACTIVAS && (
+            <Link
+              href="/evaluacion"
+              onClick={() => setAbierto(false)}
+              className="flex items-center gap-3 rounded-xl px-3 py-2.5 font-semibold hover:bg-primary/10 hover:text-primary"
+            >
+              <Star size={18} aria-hidden="true" />
+              Evalúa CorePath
             </Link>
           )}
           <form action="/auth/salir" method="post" onSubmit={borrarProgresos}>

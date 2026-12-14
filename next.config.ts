@@ -11,10 +11,10 @@ const origen = (url?: string) => {
 
 // CSP: el navegador solo habla con este sitio, Supabase y el backend. 'unsafe-inline' es necesario
 // para el script del tema y los scripts de Next sin nonces (los nonces obligarían a render dinámico).
-// shortcut: al agregar Rive, sumar su CDN a connect-src
 const csp = [
   "default-src 'self'",
-  // 'wasm-unsafe-eval': el motor de diseño de @react-pdf (yoga) es WebAssembly; no habilita eval() de JavaScript
+  // 'wasm-unsafe-eval': @react-pdf (yoga) y Rive (avatar de A.N.A) usan WebAssembly; no habilita eval() de JavaScript.
+  // Rive carga su .riv y su .wasm desde /animaciones (connect-src 'self'), sin CDN.
   `script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'${dev ? " 'unsafe-eval'" : ""}`,
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob:",

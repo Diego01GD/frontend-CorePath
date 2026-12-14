@@ -5,6 +5,7 @@ import Logotipo from "../components/logo";
 import AccionesSesion from "../components/acciones-sesion";
 import AvisoConexion from "../components/aviso-conexion";
 import WebVitals from "../components/web-vitals";
+import CierreInactividad from "../components/cierre-inactividad";
 import { correoPermitido } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import type { Metadata } from "next";
@@ -38,6 +39,7 @@ export default function ProtectedLayout({
       </header>
       <AvisoConexion />
       <WebVitals />
+      <CierreInactividad />
       {/* Con cacheComponents, leer la sesión debe ir dentro de Suspense; el encabezado sale en el shell estático */}
       <Suspense fallback={<div className="flex flex-1 items-center justify-center p-12"><span className="loading loading-spinner loading-lg text-primary" aria-label="Cargando" /></div>}>
         <RequiereSesion>{children}</RequiereSesion>

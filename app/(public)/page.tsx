@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import Image from "next/image";
 import { motion } from "framer-motion";
+import AvatarAna from "../components/avatar-ana";
 
 const steps = [
   {
@@ -68,7 +68,7 @@ export default function Home() {
             transition={{ duration: 0.7, ease: "easeOut" }}
           >
             <figure className="flex lg:w-full w-5/6 items-center justify-center">
-              <Image src="/images/Lobo_Tec_SF.png" width={300} height={300} alt="Agente Pedagogico A.N.A" />
+              <AvatarAna saludo="periodico" alt="Agente pedagógico A.N.A" className="h-90 w-60 lg:h-120 lg:w-80" />
             </figure>
             <p className="rounded-2xl bg-cards lg:px-20 lg:py-5 px-10 py-3 lg:text-3xl text-2xl font-bold">A.N.A</p>
           </motion.div>

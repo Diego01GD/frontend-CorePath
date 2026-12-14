@@ -27,32 +27,17 @@ export function medir(tipo: "peticion" | "web_vital", datos: Record<string, stri
     .then(undefined, () => {});
 }
 
-// US-03: evaluación temporal de las vistas al terminar el test (solo con NEXT_PUBLIC_METRICAS=true).
-// Se marca al enviar el test y se pide una sola vez, en la página del resultado recién creado.
-const CLAVE_EVALUAR = "corepath:evaluar";
+// US-03: evaluación temporal de las vistas en su propio apartado (/evaluacion), al final del recorrido.
+export const PRUEBAS_ACTIVAS = ACTIVAS;
 
-export function pedirEvaluacion(idResultado: string) {
-  if (!ACTIVAS) return;
-  try {
-    sessionStorage.setItem(CLAVE_EVALUAR, idResultado);
-  } catch {}
-}
-
-export function evaluacionPendiente(idResultado: string): boolean {
-  try {
-    return ACTIVAS && sessionStorage.getItem(CLAVE_EVALUAR) === idResultado;
-  } catch {
-    return false;
-  }
-}
-
-export function descartarEvaluacion() {
-  try {
-    sessionStorage.removeItem(CLAVE_EVALUAR);
-  } catch {}
-}
-
-export type Evaluacion = { inicio_sesion: number | null; test: number | null; resultado: number | null; recomendaciones: string | null };
+export type Evaluacion = {
+  inicio_sesion: number | null;
+  test: number | null;
+  resultado: number | null;
+  informe: number | null;
+  chat: number | null;
+  recomendaciones: string | null;
+};
 
 // Sin usuario: solo el código de la pestaña, para cruzarla con las métricas de esa visita
 export async function enviarEvaluacion(datos: Evaluacion) {

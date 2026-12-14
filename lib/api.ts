@@ -154,9 +154,19 @@ const formularioCarga = (d: DatosCarga, guardar: boolean) => {
   return f;
 };
 
+// Los ítems no son personales ni cambian durante la visita: se piden una vez por pestaña.
+// /comenzar los precarga para que /test pinte la primera pregunta sin esperar al backend (LCP).
+let itemsCache: Promise<TestItems> | null = null;
+
 export const api = {
-  itemsTest: (version?: string) =>
-    apiFetch<TestItems>(`/api/test/items${version ? `?version=${encodeURIComponent(version)}` : ""}`),
+  itemsTest: (version?: string) => {
+    if (version) return apiFetch<TestItems>(`/api/test/items?version=${encodeURIComponent(version)}`);
+    itemsCache ??= apiFetch<TestItems>("/api/test/items").catch((e) => {
+      itemsCache = null; // un fallo no se guarda: "Reintentar" vuelve a pedirlos
+      throw e;
+    });
+    return itemsCache;
+  },
 
   enviarTest: (id_version: string, respuestas: Record<string, number>) =>
     apiFetch<ResultadoTest>("/api/test", { method: "POST", body: JSON.stringify({ id_version, respuestas }) }),

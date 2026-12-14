@@ -1,7 +1,9 @@
 import Link from "next/link";
-import Image from "next/image";
-import { List, MessageCircle } from "lucide-react";
+import { List, MessageCircle, Star } from "lucide-react";
+import AvatarAna from "../../components/avatar-ana";
 import EntranceAnimation from "../../components/entrance-animation";
+import PrecargaTest from "../../components/precarga-test";
+import { PRUEBAS_ACTIVAS } from "@/lib/metricas";
 
 import type { Metadata } from "next";
 
@@ -14,16 +16,10 @@ const temas = ["Ciberseguridad", "Desarrollo Web y Móvil", "Inteligencia Artifi
 export default function ComenzarPage() {
   return (
     <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col px-6 py-10 lg:py-12">
+      <PrecargaTest />
       <div className="grid flex-1 items-center gap-10 lg:grid-cols-[2fr_3fr] lg:gap-16">
         <EntranceAnimation className="flex flex-col items-center text-center">
-          <Image
-            src="/images/Lobo_Tec_SF.png"
-            alt="Kiara, la orientadora vocacional"
-            width={1029}
-            height={1542}
-            priority
-            className="h-auto w-40 sm:w-52 lg:w-64"
-          />
+          <AvatarAna saludo="periodico" alt="A.N.A, la orientadora vocacional" className="aspect-2/3 w-40 sm:w-52 lg:w-64" />
           <p className="mt-6 font-titulos text-xl font-bold text-accent">A.N.A</p>
           <p className="text-sm text-ctext/70">Tu orientadora vocacional</p>
         </EntranceAnimation>
@@ -78,6 +74,24 @@ export default function ComenzarPage() {
               Abrir chat
             </Link>
           </EntranceAnimation>
+
+          {/* Temporal (pruebas con alumnos): la evaluación va al final, cuando ya usaron test, resultado y chat */}
+          {PRUEBAS_ACTIVAS && (
+            <EntranceAnimation delay={0.32} className="mt-6 flex flex-col gap-4 rounded-3xl border border-dashed border-primary/50 p-6 sm:flex-row sm:items-center sm:justify-between sm:p-7">
+              <div className="flex items-center gap-3">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/15 text-primary">
+                  <Star aria-hidden="true" />
+                </span>
+                <div>
+                  <h2 className="font-titulos text-xl font-bold">¿Ya lo recorriste todo?</h2>
+                  <p className="text-sm text-ctext/70">Cuéntanos qué te pareció cada pantalla.</p>
+                </div>
+              </div>
+              <Link href="/evaluacion" className="btn btn-primary shrink-0">
+                Evalúa CorePath
+              </Link>
+            </EntranceAnimation>
+          )}
         </div>
       </div>
 

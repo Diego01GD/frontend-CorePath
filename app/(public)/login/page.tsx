@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import Image from "next/image";
+import AvatarAna from "../../components/avatar-ana";
 import { useEffect, useState } from "react";
 import EntranceAnimation from "../../components/entrance-animation";
 import { consentimientoPrevio, marcarConsentimiento } from "@/lib/consentimiento";
@@ -38,12 +39,7 @@ export default function LoginPage() {
   return (
     <main className="flex min-h-[calc(100vh-6rem)] w-full flex-col items-stretch justify-center lg:flex-row">
       <EntranceAnimation className="flex min-h-80 w-full items-center justify-center lg:bg-primary-l lg:min-h-[calc(100vh-5rem)] lg:w-1/2">
-        <Image
-          src="/images/Lobo_Tec_SF.png"
-          alt="A.N.A"
-          width={300}
-          height={300}
-        />
+        <AvatarAna saludo="periodico" alt="A.N.A" className="h-72 w-48 lg:h-144 lg:w-96" />
       </EntranceAnimation>
 
       <EntranceAnimation delay={0.12} className="flex w-full items-center justify-center px-6 py-8 lg:p-0 lg:min-h-[calc(100vh-5rem)] lg:w-1/2">

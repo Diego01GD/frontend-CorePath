@@ -7,9 +7,9 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { Clock3, ListChecks, Save } from "lucide-react";
 import { api, ApiError, type TestItems } from "@/lib/api";
-import { pedirEvaluacion } from "@/lib/metricas";
 import { claveProgreso, guardarProgreso, leerProgreso } from "@/lib/progreso-test";
 import { DIAS_RETENCION } from "@/lib/retencion";
+import AvatarAna from "../../components/avatar-ana";
 import { createClient } from "@/lib/supabase/client";
 
 const ESCALA = [
@@ -136,7 +136,6 @@ export default function TestPage() {
     try {
       const r = await api.enviarTest(test.id_version, respuestas);
       guardarProgreso(clave, null);
-      pedirEvaluacion(r.id_resultado);
       // Se queda en "Enviando…" mientras navega al resultado guardado
       router.push(`/resultados/${r.id_resultado}`);
     } catch (e) {
@@ -175,14 +174,7 @@ export default function TestPage() {
         }}
       />
       <div className="hidden w-90 shrink-0 justify-center lg:flex">
-        <figure className="flex lg:w-full w-5/6 items-center justify-center">
-          <Image
-            src="/images/Lobo_Tec_SF.png"
-            width={300}
-            height={300}
-            alt="Agente Pedagogico A.N.A"
-          />
-        </figure>
+        <AvatarAna saludo="periodico" alt="Agente pedagógico A.N.A" className="h-75 w-full" />
       </div>
 
       <div className="flex w-full max-w-165 flex-col gap-5 lg:gap-6">
