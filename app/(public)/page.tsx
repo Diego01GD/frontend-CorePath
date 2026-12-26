@@ -23,8 +23,9 @@ const steps = [
 ];
 
 const entrance = {
-  hidden: { opacity: 0, y: 24 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.6, ease: "easeOut" as const } },
+  // Sin opacity: el HTML ya trae el contenido y ocultarlo retrasaría el LCP hasta que cargue el JavaScript
+  hidden: { y: 24 },
+  visible: { y: 0, transition: { duration: 0.6, ease: "easeOut" as const } },
 };
 
 export default function Home() {
@@ -63,8 +64,8 @@ export default function Home() {
 
           <motion.div
             className="flex w-1/2 flex-col items-center justify-center"
-            initial={{ opacity: 0, x: 24 }}
-            animate={{ opacity: 1, x: 0 }}
+            initial={{ x: 24 }}
+            animate={{ x: 0 }}
             transition={{ duration: 0.7, ease: "easeOut" }}
           >
             <figure className="flex lg:w-full w-5/6 items-center justify-center">

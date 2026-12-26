@@ -70,7 +70,7 @@ export default function PrivacyPolicyPage() {
           derechos ARCO (Acceso, Rectificación, Cancelación u Oposición) sobre
           el tratamiento de sus datos. Para ejercer estos derechos, puede
           enviar una solicitud al correo electrónico:{" "}
-          <strong>[Ingresa aquí tu correo de contacto o el del equipo]</strong>.
+          <strong>corepath.tecnm@gmail.com</strong>.
         </p>
         <p>
           Si deseas más información, podrás solicitar la versión completa de

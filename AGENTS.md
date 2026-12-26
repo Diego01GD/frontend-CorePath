@@ -47,6 +47,7 @@ Asistente vocacional del Instituto Tecnológico de Mérida. Ver `README.md` para
 - La CSP está en `next.config.ts`: un servicio externo nuevo (Rive, analíticas, otra API) debe agregarse a `connect-src`/`script-src` o el navegador lo bloqueará.
 - Componentes compartidos en `app/components/`, nombres de archivo en kebab-case.
 - Colores solo con los tokens de `globals.css` (`primary`, `accent`, `cards`, `ctext`, ...). Usar `primary/15` en lugar de `primary-l` para fondos suaves: en tema oscuro `primary-l` es un rosa intenso con poco contraste.
+- `primary` tiene dos tonos: `bg-primary` y `btn-primary` usan `--primary-fondo` (con `text-surfaces`, nunca `text-cards`); `text-`, `border-` y `outline-primary` usan `--primary`. En tema oscuro un solo rosa no alcanza 4.5:1 en ambos usos.
 - Estilos solo con utilidades de Tailwind: usar la escala (`size-42`, `rounded-sm`, `text-3xl`) o un token en `@theme` de `globals.css` (`--animate-*`, `--radius-*`, `--text-*`, `--color-*`). Nada de `style={{}}` ni valores sueltos como `text-[13px]` o `bg-[#hex]`; los corchetes solo para layout sin equivalente (`grid-cols-[…]`, `calc()`, porcentajes).
 - Los colores de daisyUI se reasignan a los tokens en `globals.css`; no quitar ese bloque o `btn-primary` vuelve a ser morado.
 - El tema lo aplica el script inline de `app/layout.tsx` antes del primer pintado; `ThemeControl` solo lo alterna. Mantener ambos sincronizados.

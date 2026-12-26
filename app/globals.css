@@ -17,8 +17,11 @@
   --surfaces: #f4f4f5;
   --primary: #a34e1c;
   --primary-h: #8a4116;
+  /* Fondo de botones con texto claro; en tema oscuro necesita otro tono que el texto */
+  --primary-fondo: #a34e1c;
+  --primary-fondo-h: #8a4116;
   --primary-l: #f6e3d3;
-  --accent: #c2385f;
+  --accent: #b02e54;
   --bordes-s: #8c7764;
   --success: #4e7d2a;
   --error: #b42318;
@@ -63,6 +66,10 @@
   --color-aviso-boton: var(--aviso-boton);
   --color-aviso-cabecera: var(--aviso-cabecera);
 
+  /* bg-primary usa el tono de fondo; text-, border- y outline-primary, el de texto */
+  --background-color-primary: var(--primary-fondo);
+  --background-color-primary-h: var(--primary-fondo-h);
+
   --font-titulos: var(--font-titulos);
   --font-textos: var(--font-textos);
 
@@ -76,13 +83,15 @@
       --background: #16171c;
       --ctext: #f4f1ec;
       --surfaces: #f4f4f5;
-      --primary: #e0185a;
-      --primary-h: #b30c44;
+      --primary: #ff5c88;
+      --primary-h: #ff8fac;
+      --primary-fondo: #cf1552;
+      --primary-fondo-h: #b30c44;
       --primary-l: #ff6b93;
       --accent: #e3b47c;
       --bordes-s: #8c7764;
-      --success: #4e7d2a;
-      --error: #b42318;
+      --success: #7fb858;
+      --error: #ff7a6e;
       --cib: #7c3aed;
       --web: #b45309;
       --ia: #0e7490;
@@ -107,6 +116,11 @@
   --color-accent: var(--accent);
   --color-success: var(--success);
   --color-error: var(--error);
+}
+
+/* daisyUI pinta el fondo del botón con --color-primary, que aquí es el tono de texto */
+.btn-primary {
+  --btn-color: var(--primary-fondo);
 }
 
 body {

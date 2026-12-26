@@ -78,7 +78,7 @@ export default function EvaluacionPage() {
                     <label
                       key={v}
                       className={`flex h-11 cursor-pointer items-center justify-center rounded-xl border font-semibold transition-colors has-focus-visible:ring-2 has-focus-visible:ring-primary ${
-                        activa ? "border-primary bg-primary text-cards" : "border-bordes-s bg-cards hover:border-primary"
+                        activa ? "border-primary bg-primary text-surfaces" : "border-bordes-s bg-cards hover:border-primary"
                       }`}
                     >
                       <input

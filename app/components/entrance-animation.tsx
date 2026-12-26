@@ -18,8 +18,9 @@ export default function EntranceAnimation({
     <motion.div
       {...props}
       className={className}
-      initial={reducedMotion ? false : { opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
+      // Sin opacity: el HTML ya trae el contenido y ocultarlo retrasaría el LCP hasta que cargue el JavaScript
+      initial={reducedMotion ? false : { y: 20 }}
+      animate={{ y: 0 }}
       transition={{
         duration: reducedMotion ? 0 : 0.55,
         delay: reducedMotion ? 0 : delay,

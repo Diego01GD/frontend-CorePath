@@ -45,6 +45,7 @@ type Props = {
 export default function AvatarAna({ estado = "reposo", pausado, saludo, alt = "", className = "" }: Props) {
   const caja = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(false);
+  const [paginaLista, setPaginaLista] = useState(false);
   const [riveLista, setRiveLista] = useState(false);
   const [pausaPropia, setPausaPropia] = useState(false);
   const controlada = pausado !== undefined;
@@ -57,6 +58,14 @@ export default function AvatarAna({ estado = "reposo", pausado, saludo, alt = ""
     const observador = new ResizeObserver(([e]) => setVisible(e.contentRect.width > 0));
     observador.observe(el);
     return () => observador.disconnect();
+  }, []);
+
+  // Rive espera a que termine de cargar la página: en redes lentas competía con la imagen y retrasaba el LCP
+  useEffect(() => {
+    const lista = () => setPaginaLista(true);
+    if (document.readyState === "complete") queueMicrotask(lista);
+    else window.addEventListener("load", lista, { once: true });
+    return () => window.removeEventListener("load", lista);
   }, []);
 
   useEffect(() => {
@@ -82,10 +91,11 @@ export default function AvatarAna({ estado = "reposo", pausado, saludo, alt = ""
         alt={alt}
         fill
         sizes="(min-width: 1024px) 384px, 240px"
-        priority
+        loading="eager"
+        fetchPriority="high"
         className={`origin-bottom object-contain transition-opacity duration-300 ${riveLista ? "opacity-0" : enPausa ? "" : MOVIMIENTO[estado]}`}
       />
-      {visible && (
+      {visible && paginaLista && (
         <div className={`transition-opacity duration-300 ${riveLista ? "" : "opacity-0"}`}>
           <AnaRive estado={estado} pausado={enPausa} saludo={saludo} onLista={() => setRiveLista(true)} />
         </div>

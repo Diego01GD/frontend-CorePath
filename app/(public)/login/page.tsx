@@ -116,7 +116,7 @@ export default function LoginPage() {
             </p>
           </div>
 
-          <p className="mt-6 text-center text-xs leading-5 text-ctext/60">
+          <p className="mt-6 text-center text-xs leading-5 text-ctext-2">
             Solo se permitirán las cuentas autorizadas por la institución.
           </p>
         </div>
