@@ -202,7 +202,8 @@ export default function ChatPage() {
 
       <section aria-label="Conversación con A.N.A" className="flex min-h-0 flex-1 flex-col lg:col-start-1 lg:row-start-2">
         {/* relative: sin él, los textos sr-only (absolute) se miden contra la página y le agregan un segundo scroll */}
-        <div className="relative -mx-4 flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain px-4">
+        {/* tabIndex: con respuestas largas se desplaza con el teclado también en navegadores que no lo permiten solos (Safari) */}
+        <div tabIndex={vacio ? undefined : 0} className="relative -mx-4 flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain rounded-xl px-4 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary">
         {vacio ? (
           <div className="flex flex-1 flex-col pt-2 text-center lg:justify-center lg:pb-16 lg:text-left">
             <h1 className="font-titulos text-3xl leading-tight font-bold lg:text-titulo-chat">¿En qué puedo ayudarte hoy?</h1>
