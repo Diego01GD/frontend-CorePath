@@ -41,7 +41,7 @@ export default function ResultadoDetalle({ resultado, contenido }: { resultado: 
               <p>
                 <strong>Este resultado podría no reflejar bien tus intereses.</strong> Algunas preguntas de control no se
                 contestaron como se esperaba, algo que pasa al responder con prisa. Si fue tu caso,{" "}
-                <Link href="/test" className="font-semibold text-primary underline">repite el test</Link> con calma.
+                <Link href="/test" className="font-semibold underline">repite el test</Link> con calma.
               </p>
             </div>
           )}
@@ -69,14 +69,12 @@ export default function ResultadoDetalle({ resultado, contenido }: { resultado: 
             {interes.map(([nombre, valor]) => {
               const datos = ESPECIALIDAD_POR_NOMBRE[nombre];
               return (
-                <div key={nombre}>
-                  <div className="flex justify-between gap-3 text-sm">
-                    <dt className="min-w-0 font-semibold">{datos?.nombre ?? nombre}</dt>
-                    <dd className="shrink-0 text-ctext-2">{valor.toFixed(1)} de 5</dd>
-                  </div>
-                  <div className="mt-1.5 h-2.5 overflow-hidden rounded-full bg-pista" aria-hidden="true">
+                <div key={nombre} className="grid grid-cols-[1fr_auto] gap-x-3 text-sm">
+                  <dt className="min-w-0 font-semibold">{datos?.nombre ?? nombre}</dt>
+                  <dd className="text-ctext-2">{valor.toFixed(1)} de 5</dd>
+                  <dd className="col-span-2 mt-1.5 h-2.5 overflow-hidden rounded-full bg-pista" aria-hidden="true">
                     <div className="h-full rounded-full" style={{ width: `${((valor - 1) / 4) * 100}%`, background: datos?.color ?? "var(--primary)" }} />
-                  </div>
+                  </dd>
                 </div>
               );
             })}

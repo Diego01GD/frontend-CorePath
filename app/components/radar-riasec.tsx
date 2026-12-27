@@ -119,7 +119,9 @@ export default function RadarRiasec({ dimensiones }: { dimensiones: Record<strin
   return (
     <figure className="w-full">
       <canvas ref={lienzo} role="img" aria-label="Hexágono RIASEC con tus puntajes por dimensión; el detalle está en la tabla siguiente." />
-      <table className="sr-only">
+      {/* sr-only en un div: una tabla no se encoge a 1 px y a 320 px desplazaba la página */}
+      <div className="sr-only">
+      <table>
         <caption>Puntaje por dimensión RIASEC (de 1 a 5)</caption>
         <tbody>
           {ORDEN.map((d) => (
@@ -130,6 +132,7 @@ export default function RadarRiasec({ dimensiones }: { dimensiones: Record<strin
           ))}
         </tbody>
       </table>
+      </div>
     </figure>
   );
 }

@@ -429,7 +429,7 @@ function AvisoInicio({
         </form>
       </div>
       <form method="dialog" className="modal-backdrop">
-        <button type="submit">Cerrar</button>
+        <button type="submit" tabIndex={-1}>Cerrar</button>
       </form>
     </dialog>
   );

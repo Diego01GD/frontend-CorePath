@@ -1,12 +1,12 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { LIMITE_MS, segundosParaCierre } from "@/lib/inactividad";
+import { cookieActividad, leerActividad, LIMITE_MS, segundosParaCierre } from "@/lib/inactividad";
 import { borrarProgresos } from "@/lib/progreso-test";
 
 // Cierre por inactividad desde el navegador: los laboratorios usan equipos compartidos y el tiempo límite
 // de sesión de Supabase es de pago. Supabase no lo hace por nosotros, así que la sesión se cierra aquí.
-const CLAVE = "corepath:ultima-actividad"; // compartida: la actividad en otra pestaña también cuenta
+// Si la página ya no está abierta, la cierra el proxy al volver (lib/supabase/proxy.ts).
 const EVENTOS = ["pointerdown", "pointermove", "keydown", "scroll", "touchstart"] as const;
 
 export default function CierreInactividad() {
@@ -14,15 +14,20 @@ export default function CierreInactividad() {
   const [restante, setRestante] = useState<number | null>(null);
 
   useEffect(() => {
-    let ultima = Date.now();
+    // Sin cookie la sesión ya venció (p. ej. una vista precargada en otra pestaña): 0 hace que el reloj la cierre
+    let ultima = leerActividad(document.cookie) ?? 0;
     let guardada = 0;
+    let cerrando = false;
+    // La cookie se comparte entre pestañas: la actividad en otra también cuenta
+    const inactivo = () => Date.now() - Math.max(ultima, leerActividad(document.cookie) ?? 0);
     const marcar = () => {
+      // Al despertar el equipo, mover el ratón no debe revivir una sesión vencida: la cierra el reloj
+      if (cerrando || inactivo() >= LIMITE_MS) return;
       ultima = Date.now();
       if (ultima - guardada < 5000) return; // no escribir en cada movimiento del ratón
       guardada = ultima;
-      try {
-        localStorage.setItem(CLAVE, String(ultima));
-      } catch {}
+      const { name, value, maxAge } = cookieActividad(ultima);
+      document.cookie = `${name}=${value}; Path=/; Max-Age=${maxAge}; SameSite=Lax${location.protocol === "https:" ? "; Secure" : ""}`;
     };
     const cerrar = async () => {
       borrarProgresos();
@@ -34,15 +39,12 @@ export default function CierreInactividad() {
     marcar();
     EVENTOS.forEach((e) => window.addEventListener(e, marcar, { passive: true }));
     const reloj = setInterval(() => {
-      let otraPestana = 0;
-      try {
-        otraPestana = Number(localStorage.getItem(CLAVE)) || 0;
-      } catch {}
-      const inactivo = Date.now() - Math.max(ultima, otraPestana);
-      if (inactivo >= LIMITE_MS) {
+      const ms = inactivo();
+      if (ms >= LIMITE_MS) {
+        cerrando = true;
         clearInterval(reloj);
         cerrar();
-      } else setRestante(segundosParaCierre(inactivo));
+      } else setRestante(segundosParaCierre(ms));
     }, 1000);
     return () => {
       clearInterval(reloj);

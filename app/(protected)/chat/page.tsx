@@ -83,7 +83,7 @@ export default function ChatPage() {
     const behavior = matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
     // Respuesta nueva de A.N.A: mostrar su inicio para leerla de arriba abajo; en lo demás, ir al final
     const ultimaRespuesta = !esperando && entradas.at(-1)?.rol !== "alumno";
-    if (ultimaRespuesta) final.current?.previousElementSibling?.lastElementChild?.scrollIntoView({ behavior, block: "start" });
+    if (ultimaRespuesta) final.current?.previousElementSibling?.querySelector("ol > li:last-child")?.scrollIntoView({ behavior, block: "start" });
     else final.current?.scrollIntoView({ behavior, block: "end" });
   }, [entradas, esperando, vacio]);
 
@@ -224,7 +224,9 @@ export default function ChatPage() {
             </ul>
           </div>
         ) : (
-          <ol role="log" aria-live="polite" aria-label="Mensajes" className="flex flex-1 flex-col justify-end gap-5 py-4 lg:gap-6">
+          // role="log" va en un div: en el <ol> le quitaría su papel de lista
+          <div role="log" aria-live="polite" aria-label="Mensajes" className="flex flex-1 flex-col">
+          <ol className="flex flex-1 flex-col justify-end gap-5 py-4 lg:gap-6">
             {entradas.map((e) => (
               <li key={e.id} className={`scroll-mt-4 motion-safe:animate-aparecer ${e.rol === "alumno" ? "flex justify-end" : ""}`}>
                 {e.rol === "alumno" ? (
@@ -279,6 +281,7 @@ export default function ChatPage() {
               </li>
             )}
           </ol>
+          </div>
         )}
         <div ref={final} />
         </div>

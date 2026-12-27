@@ -1,6 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { correoPermitido, RUTAS_PROTEGIDAS } from "../auth";
+import { COOKIE_ACTIVIDAD, cookieActividad } from "../inactividad";
 
 // Patrón oficial de @supabase/ssr: refresca el token en cada petición y lo devuelve en cookies
 export async function updateSession(request: NextRequest) {
@@ -26,8 +27,17 @@ export async function updateSession(request: NextRequest) {
 
   // No poner código entre createServerClient y getClaims (recomendación de Supabase)
   const { data } = await supabase.auth.getClaims();
-  const conSesion = correoPermitido(data?.claims?.email);
   const { pathname } = request.nextUrl;
+  let conSesion = correoPermitido(data?.claims?.email);
+  // Más de 15 min sin actividad, aunque se haya cerrado el navegador: se cierra aquí, antes de mostrar nada.
+  // /auth/* se excluye: ahí se crea o se cierra la sesión
+  if (conSesion && !pathname.startsWith("/auth/")) {
+    if (request.cookies.has(COOKIE_ACTIVIDAD)) response.cookies.set(cookieActividad());
+    else {
+      await supabase.auth.signOut({ scope: "local" });
+      conSesion = false;
+    }
+  }
 
   const redirigir = (ruta: string) => {
     const url = request.nextUrl.clone();

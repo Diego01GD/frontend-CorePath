@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { correoPermitido } from "@/lib/auth";
 import { COOKIE_CONSENTIMIENTO, VERSION_AVISOS } from "@/lib/consentimiento";
+import { cookieActividad } from "@/lib/inactividad";
 import { createClient } from "@/lib/supabase/server";
 
 // Destino del inicio de sesión con Microsoft (vía Supabase). Crea la sesión y redirige.
@@ -51,5 +52,6 @@ export async function GET(request: NextRequest) {
 
   const respuesta = NextResponse.redirect(destino("/comenzar"));
   respuesta.cookies.delete(COOKIE_CONSENTIMIENTO);
+  respuesta.cookies.set(cookieActividad()); // sin ella, el proxy cerraría la sesión recién creada
   return respuesta;
 }

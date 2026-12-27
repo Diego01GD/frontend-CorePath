@@ -59,7 +59,7 @@ Asistente vocacional del Instituto Tecnológico de Mérida. Ver `README.md` para
 - Resultados del test: se leen directo de Supabase con `lib/resultados.ts` (la RLS solo devuelve los del usuario); no hay endpoint en el backend. Se borran a los 30 días: usar `lib/retencion.ts` para los días restantes (prueba: `node lib/retencion.test.ts`).
 - El gráfico RIASEC es Chart.js (solo el radar, en `app/components/radar-riasec.tsx`); toma colores de los tokens CSS y los actualiza al cambiar el tema.
 - Sesión en la interfaz: `MenuUsuario` (ícono con "Mis resultados" y "Cerrar sesión") reemplaza a "Ingresar"; al cerrar sesión borra el progreso local del test (`corepath:test:*`).
-- Cierre por inactividad (`app/components/cierre-inactividad.tsx`, en el layout protegido): a los 15 min sin actividad en ninguna pestaña cierra la sesión con `/auth/salir`, avisando un minuto antes. Se hace en el navegador porque el límite de sesión de Supabase es de pago. Tiempos en `lib/inactividad.ts` (prueba: `node lib/inactividad.test.ts`).
+- Cierre por inactividad (`app/components/cierre-inactividad.tsx`, en el layout protegido): a los 15 min sin actividad en ninguna pestaña cierra la sesión con `/auth/salir`, avisando un minuto antes. La última actividad va en la cookie `corepath_actividad` (caduca a los 15 min): si hay sesión y falta la cookie, el proxy la cierra, aunque se haya cerrado el navegador; `/auth/callback` la crea al entrar. Se hace en el navegador porque el límite de sesión de Supabase es de pago. Tiempos en `lib/inactividad.ts` (prueba: `node lib/inactividad.test.ts`).
 
 ### Antes de entregar cambios
 - `npm run lint` y `npm run build` sin errores.
